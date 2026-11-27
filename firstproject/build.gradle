@@ -12,11 +12,17 @@ java {
 	sourceCompatibility = '17'
 }
 
+// 부트 3.1.0 에 딸린 롬복 1.18.26 은 JDK 21 에서 컴파일 오류가 나서 JDK 21 을 지원하는 1.18.30 으로 올림
+ext['lombok.version'] = '1.18.30'
+
 repositories {
 	mavenCentral()
 }
 
 dependencies {
+	// 4장: 롬복 추가
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
 	// 1장: start.spring.io 에서 고른 4가지 (Spring Web, H2 Database, Mustache, Spring Data JPA)
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 	implementation 'org.springframework.boot:spring-boot-starter-mustache'

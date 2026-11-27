@@ -4,9 +4,13 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import lombok.AllArgsConstructor;
+import lombok.ToString;
 
-// 3장 셀프체크
+// 3장 셀프체크. Article 과 같은 방식으로 롬복 적용
 @Entity
+@AllArgsConstructor
+@ToString
 public class Member {
     @Id
     @GeneratedValue
@@ -15,19 +19,4 @@ public class Member {
     String email;
     @Column
     String password;
-
-    public Member(Long id, String email, String password) {
-        this.id = id;
-        this.email = email;
-        this.password = password;
-    }
-
-    @Override
-    public String toString() {
-        return "Member{" +
-                "id=" + id +
-                ", email='" + email + '\'' +
-                ", password='" + password + '\'' +
-                '}';
-    }
 }

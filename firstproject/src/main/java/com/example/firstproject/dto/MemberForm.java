@@ -8,10 +8,11 @@ import lombok.ToString;
 @AllArgsConstructor
 @ToString
 public class MemberForm {
+    private Long id; // 7장 셀프체크
     private String email;
     private String password;
 
     public Member toEntity() {
-        return new Member(null, email, password);
+        return new Member(id, email, password);
     }
 }

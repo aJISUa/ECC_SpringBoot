@@ -11,7 +11,7 @@
 - [x] 1~2장 스프링 부트 시작하기, MVC 패턴 이해와 실습
 - [x] 3~5장 게시판 만들고 새 글 작성하기(Create), 롬복과 리팩터링, 게시글 읽기(Read)
 - [x] 6~8장 게시판 내 페이지 이동하기, 게시글 수정하기(Update), 게시글 삭제하기(Delete)
-- [ ] 9~11장 CRUD와 SQL 쿼리 종합, REST API와 JSON, HTTP와 REST 컨트롤러
+- [x] 9~11장 CRUD와 SQL 쿼리 종합, REST API와 JSON, HTTP와 REST 컨트롤러
 - [ ] 12~14장 서비스 계층과 트랜잭션, 테스트 코드 작성하기, 댓글 엔티티와 리파지터리 만들기
 - [ ] 15~16장 댓글 컨트롤러와 서비스 만들기, 웹 페이지에서 댓글 목록 보기
 - [ ] 17~19장 웹 페이지에서 댓글 등록하기, 수정하기, 삭제하기
@@ -20,6 +20,7 @@
 
 - `src/main/java/com/example/firstproject` : 자바 코드. `FirstprojectApplication` 이 시작점
 - `.../controller` : 뷰 페이지를 반환하는 컨트롤러
+- `.../api` : JSON 데이터를 반환하는 REST 컨트롤러
 - `.../dto` : 폼 데이터를 받는 DTO
 - `.../entity` : DB 테이블과 연결되는 엔티티
 - `.../repository` : 엔티티를 DB 에 저장, 조회하는 리파지터리 인터페이스
@@ -27,6 +28,7 @@
 - `src/main/resources/templates` : 머스테치 뷰 템플릿. `layouts` 에 헤더, 푸터, `articles` 게시판, `members` 회원(셀프체크)
 - `src/main/resources/application.properties` : 설정
 - `src/main/resources/data.sql` : 서버를 켤 때 넣는 더미 데이터
+- `sql/ch09.sql` : 9장에서 H2 콘솔에 직접 쳐 본 SQL (coffee, burgers)
 
 ## 실행
 
@@ -56,6 +58,18 @@
 
 서버를 다시 켜면 H2 메모리 DB 가 비워짐. 7장부터는 `data.sql` 의 더미 데이터 3개가 서버를 켤 때마다 들어감.
 7~8장 시점에는 더미 데이터가 id 1~3 을 직접 넣어서, 새 글을 쓰면 id 가 1 부터 다시 매겨져 겹치는 에러가 남. 9장에서 고침.
+9장부터 H2 콘솔 JDBC URL 은 `jdbc:h2:mem:testdb` 로 고정됨.
+
+REST API 는 책처럼 Talend API Tester 로 확인하거나 curl 로 보냄.
+
+| 장 | 메서드, 주소 | 본문 예시 | 결과 |
+| --- | --- | --- | --- |
+| 11장 | `GET /api/hello` | | `hello world!` 문자열 |
+| 11장 | `GET /api/articles`, `GET /api/articles/1` | | 글 목록, 1번 글 JSON |
+| 11장 | `POST /api/articles` | `{"title": "abc", "content": "123"}` | 생성된 글 JSON |
+| 11장 | `PATCH /api/articles/1` | `{"id": 1, "title": "xyz"}` | 200, 보낸 필드만 수정됨. 주소와 본문 id 가 다르면 400 |
+| 11장 | `DELETE /api/articles/3` | | 200, 없는 id 면 400 |
+| 11장 셀프체크 | `GET`, `POST`, `PATCH`, `DELETE /api/coffees` | `{"name": "카페 라떼", "price": "5000"}` | 커피 CRUD. 생성은 201 CREATED, 본문에 id 가 있으면 400 |
 
 ## 정리
 
@@ -67,6 +81,9 @@
 - 6장: `return "redirect:URL"` 로 저장 후 상세 페이지로 보냄. `saved.getId()` 를 쓰려고 엔티티에 `@Getter` 추가. 페이지 사이는 `<a href>` 링크로 연결함
 - 7장: 상세 페이지 Edit 버튼 → `edit()` 가 기존 데이터를 모델에 담아 수정 폼에 채움. 폼은 `<input type="hidden" name="id">` 로 id 도 같이 보내고, `update()` 는 DB 에 대상이 있을 때만 `save()` 로 덮어씀. HTML 폼은 GET, POST 만 써서 수정도 POST 로 보냄. `data.sql` 은 서버를 켤 때 자동 실행되는데 `defer-datasource-initialization=true` 가 있어야 테이블이 만들어진 다음에 실행됨
 - 8장: 삭제도 링크(GET)로 요청함. `findById()` 로 찾은 대상을 `delete()` 하고 `RedirectAttributes.addFlashAttribute()` 로 한 번만 쓰는 메시지를 넘겨서 헤더의 `{{#msg}}` 영역에 띄움
+- 9장: `logging.level.org.hibernate.SQL=DEBUG` 등으로 JPA 가 실행하는 SQL(INSERT, SELECT, UPDATE, DELETE)을 로그로 봄. 더미 데이터와 새 글의 id 가 겹치는 문제는 `@GeneratedValue(strategy = GenerationType.IDENTITY)` 로 DB 가 id 를 만들게 하고 `data.sql` 에서 id 를 빼서 해결함. coffee 테이블로 CREATE TABLE, INSERT, SELECT, UPDATE, DELETE 를 직접 연습함
+- 10장: REST API 는 서버 자원을 클라이언트에 상관없이 JSON 같은 데이터로 주고받는 방식. JSONPlaceholder 에 Talend API Tester 로 GET, POST, PATCH, DELETE 를 보내 보고 HTTP 요청, 응답 메시지(시작 줄, 헤더, 본문)와 상태 코드(2xx 성공, 4xx 클라이언트 에러, 5xx 서버 에러)를 확인함. 코드는 없음
+- 11장: `@RestController` 는 뷰 대신 데이터(JSON)를 반환함. `@RequestBody` 로 본문의 JSON 을 DTO 로 받고, `ResponseEntity` 로 상태 코드와 본문을 같이 돌려줌. 수정은 `patch()` 로 값이 있는 필드만 기존 엔티티에 덮어씀
 
 ## 책과 다른 부분
 
